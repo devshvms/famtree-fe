@@ -11,7 +11,7 @@ export interface ApiResponse<T> {
   success: boolean;
 }
 
-export type Theme = 'matrix' | 'clean';
+export type Theme = 'legacy' | 'heritage' | 'midnight' | 'forest' | 'velvet';
 
 export interface FeatureFlags {
   pricingPage: boolean;

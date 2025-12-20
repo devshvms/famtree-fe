@@ -109,13 +109,7 @@ export const SampleTreePage = () => {
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold">Interactive Sample Family Tree</h1>
-          <p className="text-muted-foreground mt-2">
-            Explore, add, and connect family members - all changes are local to your browser
-          </p>
-        </div>
+      <div className="flex justify-end items-center">
         <div className="flex gap-2">
           <Button variant="secondary" onClick={handleResetTree}>
             Reset Tree
@@ -160,7 +154,7 @@ export const SampleTreePage = () => {
         </Card>
       </div>
 
-      <div className="relative h-[600px] bg-card border border-border rounded-lg overflow-hidden">
+      <div className="relative h-[calc(100vh-280px)] bg-card border border-border rounded-lg overflow-hidden">
         <ForceGraphVisualization
           nodes={familyTreeNodes}
           selectedPersonId={selectedPersonId}

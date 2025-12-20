@@ -134,7 +134,7 @@ export const UsersPage = () => {
             {filteredUsers.map((user) => (
               <div
                 key={user.id}
-                className="flex items-center justify-between p-4 border border-border rounded-lg hover:bg-accent/5 transition-colors"
+                className="flex items-center justify-between p-4 border border-border rounded-lg hover:bg-secondary transition-colors"
               >
                 <div className="flex-1">
                   <div className="flex items-center gap-3">

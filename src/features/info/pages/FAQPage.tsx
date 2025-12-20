@@ -73,7 +73,7 @@ export const FAQPage = () => {
               onClick={() => toggleFAQ(index)}
               className="w-full text-left"
             >
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 hover:bg-accent/50 transition-colors">
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 hover:bg-secondary transition-colors">
                 <CardTitle className="text-lg">{faq.question}</CardTitle>
                 {openIndex === index ? (
                   <ChevronUp className="h-5 w-5 text-muted-foreground" />

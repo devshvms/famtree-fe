@@ -284,8 +284,9 @@ export const FamilyTreeVisualization = ({ nodes, selectedPersonId, onNodeClick }
   const [hoveredPersonId, setHoveredPersonId] = useState<string | null>(null);
   const { theme } = useTheme();
   
-  const sceneBackground = theme === 'matrix' ? '#0a0a0a' : '#1a202c';
-  const fogColor = theme === 'matrix' ? '#0a0a0a' : '#1a202c';
+  const isDarkTheme = theme === 'midnight' || theme === 'velvet';
+  const sceneBackground = isDarkTheme ? '#0f172a' : '#f8fafc';
+  const fogColor = isDarkTheme ? '#0f172a' : '#f8fafc';
 
   useEffect(() => {
     const spouseGroups = new Map<string, Person[]>();

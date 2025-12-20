@@ -1,20 +1,29 @@
-import { ReactNode } from 'react';
+import { ReactNode, useState } from 'react';
 import { Link, useNavigate, Outlet } from 'react-router-dom';
 import { useAuth } from '@core/context/AuthContext';
 import { useTheme } from '@core/context/ThemeContext';
-import { LogOut, Moon, Sun, Menu } from 'lucide-react';
+import { LogOut, Palette, Menu } from 'lucide-react';
 import { UserRole } from '@core/types/auth.types';
-import { useState } from 'react';
+import { Theme } from '@core/types/common.types';
 
 interface LayoutProps {
   children?: ReactNode;
 }
 
+const themeOptions: { value: Theme; label: string; emoji: string }[] = [
+  { value: 'legacy', label: 'Legacy (Default)', emoji: '💎' },
+  { value: 'heritage', label: 'Heritage (Sepia)', emoji: '📜' },
+  { value: 'midnight', label: 'Midnight (Dark)', emoji: '🌙' },
+  { value: 'forest', label: 'Forest (Nature)', emoji: '🌲' },
+  { value: 'velvet', label: 'Velvet (High Contrast)', emoji: '✨' },
+];
+
 export const Layout = ({ children }: LayoutProps) => {
   const { isAuthenticated, user, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [themeDropdownOpen, setThemeDropdownOpen] = useState(false);
 
   const handleLogout = () => {
     logout();
@@ -25,7 +34,7 @@ export const Layout = ({ children }: LayoutProps) => {
 
   return (
     <div className="min-h-screen bg-background">
-      <nav className="border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
+      <nav className="border-b border-border bg-card sticky top-0 z-50 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between h-16">
             <div className="flex items-center">
@@ -86,13 +95,44 @@ export const Layout = ({ children }: LayoutProps) => {
                 </div>
               )}
 
-              <button
-                onClick={toggleTheme}
-                className="p-2 rounded-md hover:bg-accent hover:text-accent-foreground transition-colors"
-                aria-label="Toggle theme"
-              >
-                {theme === 'matrix' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-              </button>
+              <div className="relative">
+                <button
+                  onClick={() => setThemeDropdownOpen(!themeDropdownOpen)}
+                  className="p-2 rounded-md hover:bg-accent hover:text-accent-foreground transition-colors"
+                  aria-label="Select theme"
+                >
+                  <Palette className="h-5 w-5" />
+                </button>
+                
+                {themeDropdownOpen && (
+                  <>
+                    <div 
+                      className="fixed inset-0 z-40 bg-black/20" 
+                      onClick={() => setThemeDropdownOpen(false)}
+                    />
+                    <div className="absolute right-0 mt-2 w-56 bg-card border-2 border-border rounded-lg shadow-2xl z-50 py-1">
+                      {themeOptions.map((option) => (
+                        <button
+                          key={option.value}
+                          onClick={() => {
+                            setTheme(option.value);
+                            setThemeDropdownOpen(false);
+                          }}
+                          className={`w-full text-left px-4 py-2 text-sm hover:bg-secondary transition-colors flex items-center gap-2 ${
+                            theme === option.value ? 'bg-primary/10 font-medium' : ''
+                          }`}
+                        >
+                          <span>{option.emoji}</span>
+                          <span>{option.label}</span>
+                          {theme === option.value && (
+                            <span className="ml-auto text-primary">✓</span>
+                          )}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
 
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -165,16 +205,16 @@ export const Layout = ({ children }: LayoutProps) => {
               2026 FamTree. All rights reserved.
             </div>
             <div className="flex space-x-6">
-              <Link to="/terms" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              <Link to="/terms" className="text-sm text-muted-foreground hover:text-primary transition-colors">
                 Terms
               </Link>
-              <Link to="/about" className="hover:text-primary transition-colors">
+              <Link to="/about" className="text-sm text-muted-foreground hover:text-primary transition-colors">
                 About
               </Link>
-              <Link to="/getting-started" className="hover:text-primary transition-colors">
+              <Link to="/getting-started" className="text-sm text-muted-foreground hover:text-primary transition-colors">
                 Getting Started
               </Link>
-              <Link to="/documentation" className="hover:text-primary transition-colors">
+              <Link to="/documentation" className="text-sm text-muted-foreground hover:text-primary transition-colors">
                 Documentation
               </Link>
             </div>

@@ -198,7 +198,7 @@ export const AuditLogsPage = () => {
             {logs.map((log) => (
               <div
                 key={log.id}
-                className="flex items-start gap-4 p-4 border border-border rounded-lg hover:bg-accent/5 transition-colors"
+                className="flex items-start gap-4 p-4 border border-border rounded-lg hover:bg-secondary transition-colors"
               >
                 <div className="mt-1">{getEntityIcon(log.entityType)}</div>
                 <div className="flex-1">

@@ -12,12 +12,16 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   const [theme, setThemeState] = useState<Theme>(() => {
     const saved = localStorage.getItem('theme');
-    return (saved as Theme) || 'clean';
+    const validThemes: Theme[] = ['legacy', 'heritage', 'midnight', 'forest', 'velvet'];
+    if (saved && validThemes.includes(saved as Theme)) {
+      return saved as Theme;
+    }
+    return 'legacy';
   });
 
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.remove('theme-matrix', 'theme-clean');
+    root.classList.remove('theme-legacy', 'theme-heritage', 'theme-midnight', 'theme-forest', 'theme-velvet');
     root.classList.add(`theme-${theme}`);
     localStorage.setItem('theme', theme);
   }, [theme]);
@@ -27,7 +31,7 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const toggleTheme = () => {
-    setThemeState((prev) => (prev === 'matrix' ? 'clean' : 'matrix'));
+    setThemeState((prev) => (prev === 'legacy' ? 'midnight' : 'legacy'));
   };
 
   return (

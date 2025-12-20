@@ -500,17 +500,50 @@ export const ForceGraphVisualization = ({ nodes, selectedPersonId: _selectedPers
       
       const chargeForce = fg.d3Force('charge');
       if (chargeForce) {
-        chargeForce.strength(-300);
+        chargeForce.strength(-200);
       }
       
       const linkForce = fg.d3Force('link');
       if (linkForce) {
-        linkForce.distance((link: GraphLink) => link.type === 'spouse' ? 50 : 100);
+        linkForce
+          .distance((link: GraphLink) => link.type === 'spouse' ? 20 : 100)
+          .strength(0.3);
       }
       
-      fg.cameraPosition({ z: 300 });
+      const centerForce = fg.d3Force('center');
+      if (centerForce) {
+        centerForce.x(0).y(0);
+        if (typeof centerForce.z === 'function') {
+          centerForce.z(0);
+        }
+        if (typeof centerForce.strength === 'function') {
+          centerForce.strength(0.1);
+        }
+      }
+      
+      if (typeof fg.d3VelocityDecay === 'function') {
+        fg.d3VelocityDecay(0.4);
+      }
+      
+      if (typeof fg.d3AlphaDecay === 'function') {
+        fg.d3AlphaDecay(0.02);
+      }
+      
+      if (typeof fg.d3AlphaMin === 'function') {
+        fg.d3AlphaMin(0.001);
+      }
+      
+      setTimeout(() => {
+        if (fgRef.current) {
+          fgRef.current.cameraPosition(
+            { x: 0, y: 0, z: 300 },
+            { x: 0, y: 0, z: 0 },
+            1500
+          );
+        }
+      }, 500);
     }
-  }, []);
+  }, [graphData]);
   
   useEffect(() => {
     if (!fgRef.current) return;
@@ -519,12 +552,21 @@ export const ForceGraphVisualization = ({ nodes, selectedPersonId: _selectedPers
       if (!fgRef.current) return;
       
       const scene = fgRef.current.scene();
-      if (!scene) return;
+      const camera = fgRef.current.camera();
+      if (!scene || !camera) return;
 
       scene.traverse((obj: any) => {
         if (obj.userData?.avatarGroup) {
-          obj.userData.avatarGroup.rotation.set(0, 0, 0);
-          obj.userData.avatarGroup.quaternion.set(0, 0, 0, 1);
+          const avatarGroup = obj.userData.avatarGroup;
+          const nameLabel = obj.userData.nameLabel;
+          
+          avatarGroup.lookAt(camera.position);
+          avatarGroup.rotation.x = 0;
+          avatarGroup.rotation.z = 0;
+          
+          if (nameLabel) {
+            nameLabel.lookAt(camera.position);
+          }
         }
       });
 
@@ -540,7 +582,8 @@ export const ForceGraphVisualization = ({ nodes, selectedPersonId: _selectedPers
     }
   };
   
-  const backgroundColor = theme === 'matrix' ? '#0a0a0a' : '#1a202c';
+  const isDarkTheme = theme === 'midnight' || theme === 'velvet';
+  const backgroundColor = isDarkTheme ? '#0f172a' : '#f8fafc';
   
   return (
     <div className="w-full h-full">
@@ -553,7 +596,7 @@ export const ForceGraphVisualization = ({ nodes, selectedPersonId: _selectedPers
         nodeThreeObjectExtend={false}
         onNodeClick={handleNodeClick}
         linkColor={(link: any) => link.type === 'spouse' ? '#ec4899' : '#00e68a'}
-        linkWidth={(link: any) => link.type === 'spouse' ? 2 : 2}
+        linkWidth={(link: any) => link.type === 'spouse' ? 0.4 : 2}
         linkOpacity={0.6}
         linkDirectionalParticles={(link: any) => link.type === 'parent' ? 2 : 0}
         linkDirectionalParticleWidth={2}

@@ -303,15 +303,15 @@ export const DashboardPage = () => {
                   Track your contributions to the family tree
                 </p>
                 <div className="space-y-2">
-                  <div className="flex justify-between items-center p-2 bg-accent/5 rounded">
+                  <div className="flex justify-between items-center p-2 bg-secondary rounded">
                     <span className="text-sm">Members Added</span>
                     <span className="font-semibold">{isLoading ? '...' : 0}</span>
                   </div>
-                  <div className="flex justify-between items-center p-2 bg-accent/5 rounded">
+                  <div className="flex justify-between items-center p-2 bg-secondary rounded">
                     <span className="text-sm">Updates Made</span>
                     <span className="font-semibold">{isLoading ? '...' : 0}</span>
                   </div>
-                  <div className="flex justify-between items-center p-2 bg-accent/5 rounded">
+                  <div className="flex justify-between items-center p-2 bg-secondary rounded">
                     <span className="text-sm">Relationships Created</span>
                     <span className="font-semibold">{isLoading ? '...' : 0}</span>
                   </div>
@@ -325,7 +325,7 @@ export const DashboardPage = () => {
               </CardHeader>
               <CardContent className="space-y-2">
                 <Link to="/dashboard/family-tree" className="block">
-                  <div className="p-3 border border-border rounded-lg hover:bg-accent/5 transition-colors">
+                  <div className="p-3 border border-border rounded-lg hover:bg-secondary transition-colors">
                     <div className="flex items-center gap-2">
                       <TreePine className="h-4 w-4 text-primary" />
                       <span className="font-medium">View Family Tree</span>
@@ -336,7 +336,7 @@ export const DashboardPage = () => {
                   </div>
                 </Link>
                 <Link to="/dashboard/create" className="block">
-                  <div className="p-3 border border-border rounded-lg hover:bg-accent/5 transition-colors">
+                  <div className="p-3 border border-border rounded-lg hover:bg-secondary transition-colors">
                     <div className="flex items-center gap-2">
                       <UserPlus className="h-4 w-4 text-primary" />
                       <span className="font-medium">Add Family Member</span>

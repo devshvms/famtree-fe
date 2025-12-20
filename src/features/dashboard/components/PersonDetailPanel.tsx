@@ -26,7 +26,7 @@ export const PersonDetailPanel = ({ person, onClose, onUpdate, onAddRelationship
   };
 
   return (
-    <div className="fixed right-0 top-0 h-full w-96 bg-card/95 backdrop-blur-sm border-l border-border shadow-2xl overflow-y-auto z-50">
+    <div className="fixed right-0 top-0 h-full w-96 bg-background border-l-2 border-border shadow-2xl overflow-y-auto z-50">
       <div className="p-6 space-y-6">
         <div className="flex justify-between items-center">
           <h2 className="text-2xl font-bold text-foreground">Person Details</h2>

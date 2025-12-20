@@ -111,12 +111,6 @@ export const FamilyTreePage = () => {
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-3xl font-bold">Family Tree</h1>
-          <p className="text-muted-foreground mt-2">
-            Interactive 3D visualization - Click nodes to view details
-          </p>
-        </div>
         <div className="flex gap-2">
           <Button variant="secondary" onClick={loadFamilyTree}>
             <RefreshCw className="h-4 w-4 mr-2" />
@@ -135,7 +129,7 @@ export const FamilyTreePage = () => {
         </div>
       )}
 
-      <div className="relative h-[calc(100vh-200px)] bg-card border border-border rounded-lg overflow-hidden">
+      <div className="relative h-[calc(100vh-140px)] bg-card border border-border rounded-lg overflow-hidden">
         <FamilyTreeVisualization
           nodes={nodes}
           selectedPersonId={selectedPersonId}

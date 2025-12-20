@@ -46,7 +46,6 @@ export const GettingStartedPage = () => {
   return (
     <div className="space-y-8 max-w-5xl mx-auto">
       <div className="text-center space-y-4">
-        <h1 className="text-4xl font-bold">Getting Started with FamTree</h1>
         <p className="text-xl text-muted-foreground">
           Welcome! Let's help you build your family tree in just a few steps.
         </p>
@@ -82,7 +81,7 @@ export const GettingStartedPage = () => {
               {tutorialSteps.map((step) => (
                 <div
                   key={step.id}
-                  className="flex items-center gap-3 p-3 rounded-lg hover:bg-accent/5 cursor-pointer transition-colors"
+                  className="flex items-center gap-3 p-3 rounded-lg hover:bg-secondary cursor-pointer transition-colors"
                   onClick={() => toggleStep(step.id)}
                 >
                   {step.completed ? (
@@ -108,7 +107,7 @@ export const GettingStartedPage = () => {
 
         <Card>
           <div
-            className="cursor-pointer hover:bg-accent/5 transition-colors"
+            className="cursor-pointer hover:bg-secondary transition-colors"
             onClick={() => setExpandedSection(expandedSection === 'overview' ? '' : 'overview')}
           >
             <CardHeader>
@@ -161,7 +160,7 @@ export const GettingStartedPage = () => {
 
         <Card>
           <div
-            className="cursor-pointer hover:bg-accent/5 transition-colors"
+            className="cursor-pointer hover:bg-secondary transition-colors"
             onClick={() => setExpandedSection(expandedSection === 'add-member' ? '' : 'add-member')}
           >
             <CardHeader>
@@ -263,7 +262,7 @@ export const GettingStartedPage = () => {
 
         <Card>
           <div
-            className="cursor-pointer hover:bg-accent/5 transition-colors"
+            className="cursor-pointer hover:bg-secondary transition-colors"
             onClick={() => setExpandedSection(expandedSection === 'relationships' ? '' : 'relationships')}
           >
             <CardHeader>
@@ -364,7 +363,7 @@ export const GettingStartedPage = () => {
 
         <Card>
           <div
-            className="cursor-pointer hover:bg-accent/5 transition-colors"
+            className="cursor-pointer hover:bg-secondary transition-colors"
             onClick={() => setExpandedSection(expandedSection === 'visualize' ? '' : 'visualize')}
           >
             <CardHeader>
@@ -493,7 +492,7 @@ export const GettingStartedPage = () => {
 
         <Card>
           <div
-            className="cursor-pointer hover:bg-accent/5 transition-colors"
+            className="cursor-pointer hover:bg-secondary transition-colors"
             onClick={() => setExpandedSection(expandedSection === 'collaborate' ? '' : 'collaborate')}
           >
             <CardHeader>
@@ -590,7 +589,7 @@ export const GettingStartedPage = () => {
 
         <Card>
           <div
-            className="cursor-pointer hover:bg-accent/5 transition-colors"
+            className="cursor-pointer hover:bg-secondary transition-colors"
             onClick={() => setExpandedSection(expandedSection === 'tips' ? '' : 'tips')}
           >
             <CardHeader>
@@ -612,42 +611,42 @@ export const GettingStartedPage = () => {
           {expandedSection === 'tips' && (
             <CardContent className="space-y-4">
               <div className="space-y-3">
-                <div className="p-3 bg-accent/5 rounded-lg">
+                <div className="p-3 bg-secondary rounded-lg">
                   <h4 className="font-semibold mb-1">✓ Start with What You Know</h4>
                   <p className="text-sm text-muted-foreground">
                     Begin with yourself or close relatives. Add details you're certain about, then expand gradually.
                   </p>
                 </div>
 
-                <div className="p-3 bg-accent/5 rounded-lg">
+                <div className="p-3 bg-secondary rounded-lg">
                   <h4 className="font-semibold mb-1">✓ Document Sources</h4>
                   <p className="text-sm text-muted-foreground">
                     Use the biography field to note where information came from (birth certificates, family stories, etc.).
                   </p>
                 </div>
 
-                <div className="p-3 bg-accent/5 rounded-lg">
+                <div className="p-3 bg-secondary rounded-lg">
                   <h4 className="font-semibold mb-1">✓ Regular Updates</h4>
                   <p className="text-sm text-muted-foreground">
                     Keep the tree current by updating living status, adding new births, and recording important events.
                   </p>
                 </div>
 
-                <div className="p-3 bg-accent/5 rounded-lg">
+                <div className="p-3 bg-secondary rounded-lg">
                   <h4 className="font-semibold mb-1">✓ Verify Information</h4>
                   <p className="text-sm text-muted-foreground">
                     Cross-reference facts with multiple family members before adding them to the tree.
                   </p>
                 </div>
 
-                <div className="p-3 bg-accent/5 rounded-lg">
+                <div className="p-3 bg-secondary rounded-lg">
                   <h4 className="font-semibold mb-1">✓ Use Consistent Naming</h4>
                   <p className="text-sm text-muted-foreground">
                     Decide on a naming convention (e.g., maiden names for women) and stick to it throughout the tree.
                   </p>
                 </div>
 
-                <div className="p-3 bg-accent/5 rounded-lg">
+                <div className="p-3 bg-secondary rounded-lg">
                   <h4 className="font-semibold mb-1">✓ Explore the Audit Logs</h4>
                   <p className="text-sm text-muted-foreground">
                     Review the audit logs regularly to see contributions from family members and track changes.

@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, Outlet } from 'react-router-dom';
 import { useAuth } from '@core/context/AuthContext';
 import { useTheme } from '@core/context/ThemeContext';
 import { LogOut, Moon, Sun, Menu } from 'lucide-react';
@@ -7,7 +7,7 @@ import { UserRole } from '@core/types/auth.types';
 import { useState } from 'react';
 
 interface LayoutProps {
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 export const Layout = ({ children }: LayoutProps) => {
@@ -55,14 +55,14 @@ export const Layout = ({ children }: LayoutProps) => {
             <div className="flex items-center space-x-4">
               {!isAuthenticated ? (
                 <div className="hidden md:flex space-x-2">
-                  <Link to="/about" className="px-3 py-2 rounded-md text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors">
-                    About
+                  <Link to="/sample-tree" className="px-3 py-2 rounded-md text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors">
+                    Try Demo
+                  </Link>
+                  <Link to="/getting-started" className="px-3 py-2 rounded-md text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors">
+                    Get Started
                   </Link>
                   <Link to="/documentation" className="px-3 py-2 rounded-md text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors">
                     Docs
-                  </Link>
-                  <Link to="/faq" className="px-3 py-2 rounded-md text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors">
-                    FAQ
                   </Link>
                   <Link to="/login" className="px-3 py-2 rounded-md text-sm font-medium hover:bg-accent hover:text-accent-foreground transition-colors">
                     Login
@@ -132,14 +132,14 @@ export const Layout = ({ children }: LayoutProps) => {
                 </>
               ) : (
                 <>
-                  <Link to="/about" className="block px-3 py-2 rounded-md text-base font-medium hover:bg-accent hover:text-accent-foreground transition-colors">
-                    About
+                  <Link to="/sample-tree" className="block px-3 py-2 rounded-md text-base font-medium hover:bg-accent hover:text-accent-foreground transition-colors">
+                    Try Demo
+                  </Link>
+                  <Link to="/getting-started" className="block px-3 py-2 rounded-md text-base font-medium hover:bg-accent hover:text-accent-foreground transition-colors">
+                    Get Started
                   </Link>
                   <Link to="/documentation" className="block px-3 py-2 rounded-md text-base font-medium hover:bg-accent hover:text-accent-foreground transition-colors">
                     Docs
-                  </Link>
-                  <Link to="/faq" className="block px-3 py-2 rounded-md text-base font-medium hover:bg-accent hover:text-accent-foreground transition-colors">
-                    FAQ
                   </Link>
                   <Link to="/login" className="block px-3 py-2 rounded-md text-base font-medium hover:bg-accent hover:text-accent-foreground transition-colors">
                     Login
@@ -155,24 +155,27 @@ export const Layout = ({ children }: LayoutProps) => {
       </nav>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {children}
+        {children || <Outlet />}
       </main>
 
       <footer className="border-t border-border mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             <div className="text-sm text-muted-foreground">
-              © 2024 FamTree. All rights reserved.
+              2024 FamTree. All rights reserved.
             </div>
             <div className="flex space-x-6">
               <Link to="/terms" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
                 Terms
               </Link>
-              <Link to="/privacy" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                Privacy
+              <Link to="/about" className="hover:text-primary transition-colors">
+                About
               </Link>
-              <Link to="/contact" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                Contact
+              <Link to="/getting-started" className="hover:text-primary transition-colors">
+                Getting Started
+              </Link>
+              <Link to="/documentation" className="hover:text-primary transition-colors">
+                Documentation
               </Link>
             </div>
           </div>

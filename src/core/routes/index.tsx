@@ -1,7 +1,17 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { Layout, ProtectedRoute } from '@shared/components';
 import { LoginPage, RegisterPage, FirstLoginPage } from '@features/auth';
-import { AboutPage, ContactPage, FAQPage, DocumentationPage, TermsPage, PrivacyPage, PricingPage } from '@features/info';
+import { 
+  AboutPage, 
+  ContactPage, 
+  FAQPage, 
+  DocumentationPage, 
+  TermsPage, 
+  PrivacyPage, 
+  PricingPage,
+  GettingStartedPage,
+  SampleTreePage
+} from '@features/info';
 import { DashboardPage, FamilyTreePage, ProfilePage, UsersPage, AuditLogsPage } from '@features/dashboard';
 import { UserRole } from '@core/types/auth.types';
 import { isFeatureEnabled } from '@core/config/featureFlags';
@@ -13,17 +23,20 @@ export const AppRoutes = () => {
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/auth/first-login" element={<FirstLoginPage />} />
 
-      <Route path="/" element={<Layout><Navigate to="/about" replace /></Layout>} />
-      <Route path="/about" element={<Layout><AboutPage /></Layout>} />
-      <Route path="/contact" element={<Layout><ContactPage /></Layout>} />
-      <Route path="/faq" element={<Layout><FAQPage /></Layout>} />
-      <Route path="/documentation" element={<Layout><DocumentationPage /></Layout>} />
-      <Route path="/terms" element={<Layout><TermsPage /></Layout>} />
-      <Route path="/privacy" element={<Layout><PrivacyPage /></Layout>} />
-      
-      {isFeatureEnabled('pricingPage') && (
-        <Route path="/pricing" element={<Layout><PricingPage /></Layout>} />
-      )}
+      <Route path="/" element={<Layout />}>
+        <Route index element={<AboutPage />} />
+        <Route path="about" element={<AboutPage />} />
+        <Route path="getting-started" element={<GettingStartedPage />} />
+        <Route path="sample-tree" element={<SampleTreePage />} />
+        <Route path="contact" element={<ContactPage />} />
+        <Route path="faq" element={<FAQPage />} />
+        <Route path="documentation" element={<DocumentationPage />} />
+        <Route path="terms" element={<TermsPage />} />
+        <Route path="privacy" element={<PrivacyPage />} />
+        {isFeatureEnabled('pricingPage') && (
+          <Route path="pricing" element={<PricingPage />} />
+        )}
+      </Route>
 
       <Route
         path="/dashboard"

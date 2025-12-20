@@ -5,3 +5,5 @@ export { DocumentationPage } from './pages/DocumentationPage';
 export { TermsPage } from './pages/TermsPage';
 export { PrivacyPage } from './pages/PrivacyPage';
 export { PricingPage } from './pages/PricingPage';
+export { GettingStartedPage } from './pages/GettingStartedPage';
+export { SampleTreePage } from './pages/SampleTreePage';

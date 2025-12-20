@@ -1,14 +1,30 @@
-import { Card, CardHeader, CardTitle, CardContent } from '@shared/components';
+import { Card, CardHeader, CardTitle, CardContent, Button } from '@shared/components';
 import { Users, TreePine, Shield, Zap } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Rocket } from 'lucide-react';
 
 export const AboutPage = () => {
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 max-w-4xl mx-auto">
       <div className="text-center space-y-4">
         <h1 className="text-4xl font-bold">About FamTree</h1>
-        <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-          A comprehensive family tree management system designed to help families preserve their heritage and connect generations.
+        <p className="text-xl text-muted-foreground">
+          Preserving Your Family Legacy for Generations
         </p>
+        <div className="flex gap-3 justify-center">
+          <Link to="/sample-tree">
+            <Button variant="primary" size="lg">
+              <TreePine className="h-5 w-5 mr-2" />
+              Try Interactive Demo
+            </Button>
+          </Link>
+          <Link to="/getting-started">
+            <Button variant="secondary" size="lg">
+              <Rocket className="h-5 w-5 mr-2" />
+              Get Started
+            </Button>
+          </Link>
+        </div>
       </div>
 
       <div className="grid md:grid-cols-2 gap-6">

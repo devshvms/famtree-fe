@@ -1,5 +1,6 @@
-import { Card, CardHeader, CardTitle, CardContent } from '@shared/components';
-import { Book, Users, TreePine, Shield, Database, Settings } from 'lucide-react';
+import { Card, CardHeader, CardTitle, CardContent, Button } from '@shared/components';
+import { Book, Users, TreePine, Shield, Database, Settings, Rocket } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 export const DocumentationPage = () => {
   return (
@@ -9,6 +10,12 @@ export const DocumentationPage = () => {
         <p className="text-xl text-muted-foreground">
           Learn how to use FamTree effectively
         </p>
+        <Link to="/getting-started">
+          <Button variant="primary">
+            <Rocket className="h-4 w-4 mr-2" />
+            New User? Start Here
+          </Button>
+        </Link>
       </div>
 
       <Card>

@@ -1,36 +1,46 @@
-# React + TypeScript + Vite
+# FamTree Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A comprehensive family tree management system built with React, TypeScript, and modern web technologies.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Authentication System**
+  - Login with email/password
+  - Tenant registration with admin account creation
+  - First-time login flow with PIN and OTP verification
+  - JWT-based authentication
 
-## React Compiler
+- **Multi-Tenant Support**
+  - Complete data isolation between families
+  - Role-based access control (Tenant Admin, Standard User, Guest Viewer)
+  - User management for admins
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Dashboard**
+  - Role-specific dashboards for Tenant Admin and Standard User
+  - Quick access to family tree, profile, and management features
+  - Empty layouts ready for 3D family tree visualization
 
-## Expanding the ESLint configuration
+- **Informational Pages**
+  - About, Contact, FAQ, Documentation
+  - Terms & Conditions, Privacy Policy
+  - Pricing page (feature-flagged)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- **Theme System**
+  - Matrix theme (futuristic, green-on-black)
+  - Clean theme (light, modern)
+  - Theme toggle in navigation
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Tech Stack
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- **React 19** - UI library
+- **TypeScript** - Type safety
+- **Vite** - Build tool
+- **React Router** - Routing
+- **Axios** - HTTP client
+- **TailwindCSS** - Styling
+- **Lucide React** - Icons
 
-      // Other configs...
+## Project Structure
     ],
     languageOptions: {
       parserOptions: {

@@ -422,12 +422,12 @@ export const GettingStartedPage = () => {
                       The 3D tree uses visual cues to represent your family:
                     </p>
                     <ul className="text-sm text-muted-foreground space-y-2 ml-4">
-                      <li>• <strong>Spheres (Nodes)</strong>: Each sphere represents a family member</li>
-                      <li>• <strong>Blue Spheres</strong>: Male family members</li>
-                      <li>• <strong>Pink Spheres</strong>: Female family members</li>
-                      <li>• <strong>Purple Spheres</strong>: Other gender or unspecified</li>
-                      <li>• <strong>Green Lines</strong>: Parent-child relationships</li>
-                      <li>• <strong>Pink Dashed Lines</strong>: Spouse/partner connections</li>
+                      <li>• <strong>Transparent Spheres</strong>: Each person is shown as a 3D avatar inside a glass-like sphere</li>
+                      <li>• <strong>3D Avatars</strong>: Human-like figures with gender and age-appropriate appearance</li>
+                      <li>• <strong>Names & Ages</strong>: Displayed below each avatar for easy identification</li>
+                      <li>• <strong>Spouse Groups</strong>: Spouses positioned together (touching spheres) without connecting lines</li>
+                      <li>• <strong>Green Lines</strong>: Connect parents to children across generations</li>
+                      <li>• <strong>Interactive</strong>: Hover to highlight, click to select and view details</li>
                     </ul>
                   </div>
                 </div>

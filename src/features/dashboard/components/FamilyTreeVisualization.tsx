@@ -1,56 +1,144 @@
 import { useRef, useState, useEffect } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, Text, Line } from '@react-three/drei';
 import * as THREE from 'three';
 import type { Person, FamilyTreeNode } from '@core/types/familyTree.types';
+import { Avatar3D } from './Avatar3D';
+import { getAvatarConfig, getAvatarScale, calculateSpouseGroupPositions } from '@core/utils/avatarUtils';
+import { VISUALIZATION_CONFIG } from '@core/config/visualization.config';
+import { useTheme } from '@core/context/ThemeContext';
 
 interface PersonNodeProps {
   person: Person;
   position: [number, number, number];
   isSelected: boolean;
+  isHighlighted: boolean;
+  isDimmed: boolean;
   onClick: () => void;
+  onHover: (personId: string | null) => void;
 }
 
-const PersonNode = ({ person, position, isSelected, onClick }: PersonNodeProps) => {
-  const meshRef = useRef<THREE.Mesh>(null);
+const PersonNode = ({ person, position, isSelected, isHighlighted, isDimmed, onClick, onHover }: PersonNodeProps) => {
+  const groupRef = useRef<THREE.Group>(null);
+  const billboardRef = useRef<THREE.Group>(null);
+  const sphereRef = useRef<THREE.Mesh>(null);
+  const glowRef = useRef<THREE.Mesh>(null);
   const [hovered, setHovered] = useState(false);
+  const { camera } = useThree();
 
-  useFrame(() => {
-    if (meshRef.current && (isSelected || hovered)) {
-      meshRef.current.scale.lerp(new THREE.Vector3(1.3, 1.3, 1.3), 0.1);
-    } else if (meshRef.current) {
-      meshRef.current.scale.lerp(new THREE.Vector3(1, 1, 1), 0.1);
+  useFrame((state) => {
+    const targetScale = isSelected || hovered || isHighlighted ? 1.3 : isDimmed ? 0.85 : 1;
+    if (groupRef.current) {
+      groupRef.current.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.15);
+    }
+    
+    if (sphereRef.current) {
+      sphereRef.current.rotation.y += 0.002;
+    }
+    
+    if (glowRef.current && glowRef.current.material && !Array.isArray(glowRef.current.material)) {
+      const pulseScale = 1 + Math.sin(state.clock.elapsedTime * 2) * 0.1;
+      glowRef.current.scale.setScalar(pulseScale);
+      const material = glowRef.current.material as THREE.MeshBasicMaterial;
+      material.opacity = (isSelected || isHighlighted) ? 0.3 + Math.sin(state.clock.elapsedTime * 3) * 0.1 : 0;
+    }
+    
+    if (billboardRef.current) {
+      billboardRef.current.quaternion.copy(camera.quaternion);
     }
   });
 
-  const color = isSelected ? '#00e68a' : person.gender === 'MALE' ? '#3b82f6' : person.gender === 'FEMALE' ? '#ec4899' : '#8b5cf6';
+  const avatarConfig = getAvatarConfig(person);
+  const avatarScale = getAvatarScale(avatarConfig.age);
+  
+  const sphereColor = isSelected 
+    ? VISUALIZATION_CONFIG.sphere.colors.selected 
+    : isHighlighted
+      ? '#fbbf24'
+      : hovered 
+        ? VISUALIZATION_CONFIG.sphere.colors.hovered 
+        : VISUALIZATION_CONFIG.sphere.colors.default;
+        
+  const sphereOpacity = isDimmed 
+    ? 0.05
+    : isSelected 
+      ? VISUALIZATION_CONFIG.sphere.opacity.selected 
+      : isHighlighted || hovered 
+        ? VISUALIZATION_CONFIG.sphere.opacity.hovered 
+        : VISUALIZATION_CONFIG.sphere.opacity.default;
+        
+  const emissiveIntensity = isSelected || isHighlighted ? 0.5 : hovered ? 0.3 : 0.1;
+
+  const handlePointerOver = () => {
+    setHovered(true);
+    onHover(person.id);
+  };
+  
+  const handlePointerOut = () => {
+    setHovered(false);
+    onHover(null);
+  };
 
   return (
-    <group position={position}>
+    <group ref={groupRef} position={position}>
       <mesh
-        ref={meshRef}
-        onClick={onClick}
-        onPointerOver={() => setHovered(true)}
-        onPointerOut={() => setHovered(false)}
+        ref={glowRef}
+        visible={isSelected || isHighlighted}
       >
-        <sphereGeometry args={[0.5, 32, 32]} />
-        <meshStandardMaterial
-          color={color}
-          emissive={color}
-          emissiveIntensity={isSelected || hovered ? 0.5 : 0.2}
-          metalness={0.3}
-          roughness={0.4}
+        <sphereGeometry args={[VISUALIZATION_CONFIG.sphere.radius * 1.4, 32, 32]} />
+        <meshBasicMaterial
+          color={isSelected ? '#00e68a' : '#fbbf24'}
+          transparent={true}
+          opacity={0}
+          side={THREE.BackSide}
         />
       </mesh>
-      <Text
-        position={[0, -0.8, 0]}
-        fontSize={0.3}
-        color="white"
-        anchorX="center"
-        anchorY="middle"
+      
+      <mesh
+        ref={sphereRef}
+        onClick={onClick}
+        onPointerOver={handlePointerOver}
+        onPointerOut={handlePointerOut}
       >
-        {person.firstName} {person.lastName}
-      </Text>
+        <sphereGeometry args={[VISUALIZATION_CONFIG.sphere.radius, 32, 32]} />
+        <meshStandardMaterial
+          color={sphereColor}
+          transparent={true}
+          opacity={sphereOpacity}
+          emissive={sphereColor}
+          emissiveIntensity={emissiveIntensity}
+          metalness={0.1}
+          roughness={0.2}
+        />
+      </mesh>
+      
+      <group ref={billboardRef}>
+        <Avatar3D config={avatarConfig} scale={avatarScale} />
+        
+        <Text
+          position={[0, VISUALIZATION_CONFIG.text.name.yOffset, 0]}
+          fontSize={VISUALIZATION_CONFIG.text.name.fontSize}
+          color={VISUALIZATION_CONFIG.text.name.color}
+          anchorX="center"
+          anchorY="middle"
+          outlineWidth={VISUALIZATION_CONFIG.text.name.outlineWidth}
+          outlineColor={VISUALIZATION_CONFIG.text.name.outlineColor}
+        >
+          {person.firstName} {person.lastName}
+        </Text>
+        
+        {avatarConfig.age > 0 && (
+          <Text
+            position={[0, VISUALIZATION_CONFIG.text.age.yOffset, 0]}
+            fontSize={VISUALIZATION_CONFIG.text.age.fontSize}
+            color={VISUALIZATION_CONFIG.text.age.color}
+            anchorX="center"
+            anchorY="middle"
+          >
+            Age: {avatarConfig.age}
+          </Text>
+        )}
+      </group>
     </group>
   );
 };
@@ -58,19 +146,39 @@ const PersonNode = ({ person, position, isSelected, onClick }: PersonNodeProps) 
 interface RelationshipLineProps {
   start: [number, number, number];
   end: [number, number, number];
-  type: 'PARENT' | 'SPOUSE';
+  type: 'PARENT';
+  isHighlighted: boolean;
+  isDimmed: boolean;
 }
 
-const RelationshipLine = ({ start, end, type }: RelationshipLineProps) => {
-  const color = type === 'SPOUSE' ? '#ec4899' : '#00e68a';
-  const lineWidth = type === 'SPOUSE' ? 3 : 2;
-
+const RelationshipLine = ({ start, end, isHighlighted, isDimmed }: RelationshipLineProps) => {
+  const lineRef = useRef<any>(null);
+  
+  useFrame(() => {
+    if (lineRef.current) {
+      const targetOpacity = isDimmed ? 0.1 : isHighlighted ? 1 : 0.6;
+      if (lineRef.current.material) {
+        lineRef.current.material.opacity = THREE.MathUtils.lerp(
+          lineRef.current.material.opacity || 0.6,
+          targetOpacity,
+          0.1
+        );
+      }
+    }
+  });
+  
+  const lineColor = isHighlighted ? '#fbbf24' : VISUALIZATION_CONFIG.relationships.parent.color;
+  const lineWidth = isHighlighted ? 4 : VISUALIZATION_CONFIG.relationships.parent.lineWidth;
+  
   return (
     <Line
+      ref={lineRef}
       points={[start, end]}
-      color={color}
+      color={lineColor}
       lineWidth={lineWidth}
-      dashed={type === 'SPOUSE'}
+      dashed={VISUALIZATION_CONFIG.relationships.parent.dashed}
+      transparent
+      opacity={isDimmed ? 0.1 : isHighlighted ? 1 : 0.6}
     />
   );
 };
@@ -78,25 +186,56 @@ const RelationshipLine = ({ start, end, type }: RelationshipLineProps) => {
 interface FamilyTreeSceneProps {
   nodes: FamilyTreeNode[];
   selectedPersonId: string | null;
+  hoveredPersonId: string | null;
   onNodeClick: (personId: string) => void;
+  onNodeHover: (personId: string | null) => void;
 }
 
-const FamilyTreeScene = ({ nodes, selectedPersonId, onNodeClick }: FamilyTreeSceneProps) => {
+const FamilyTreeScene = ({ nodes, selectedPersonId, hoveredPersonId, onNodeClick, onNodeHover }: FamilyTreeSceneProps) => {
+  const getConnectedNodeIds = (personId: string | null): Set<string> => {
+    if (!personId) return new Set();
+    const connected = new Set<string>([personId]);
+    const node = nodes.find(n => n.person.id === personId);
+    if (node) {
+      node.parents.forEach(p => connected.add(p.id));
+      node.children.forEach(c => connected.add(c.id));
+      node.spouses.forEach(s => connected.add(s.id));
+    }
+    return connected;
+  };
+  
+  const highlightedNodes = getConnectedNodeIds(hoveredPersonId || selectedPersonId);
+  const hasHighlight = highlightedNodes.size > 0;
+  
   return (
     <>
-      <ambientLight intensity={0.5} />
-      <pointLight position={[10, 10, 10]} intensity={1} />
-      <pointLight position={[-10, -10, -10]} intensity={0.5} />
+      <ambientLight intensity={VISUALIZATION_CONFIG.lighting.ambient.intensity} />
+      <pointLight 
+        position={VISUALIZATION_CONFIG.lighting.point1.position} 
+        intensity={VISUALIZATION_CONFIG.lighting.point1.intensity} 
+      />
+      <pointLight 
+        position={VISUALIZATION_CONFIG.lighting.point2.position} 
+        intensity={VISUALIZATION_CONFIG.lighting.point2.intensity} 
+      />
 
-      {nodes.map((node) => (
-        <PersonNode
-          key={node.person.id}
-          person={node.person}
-          position={node.position || [0, 0, 0]}
-          isSelected={node.person.id === selectedPersonId}
-          onClick={() => onNodeClick(node.person.id)}
-        />
-      ))}
+      {nodes.map((node) => {
+        const isHighlighted = highlightedNodes.has(node.person.id);
+        const isDimmed = hasHighlight && !isHighlighted;
+        
+        return (
+          <PersonNode
+            key={node.person.id}
+            person={node.person}
+            position={node.position || [0, 0, 0]}
+            isSelected={node.person.id === selectedPersonId}
+            isHighlighted={isHighlighted && node.person.id !== selectedPersonId && node.person.id !== hoveredPersonId}
+            isDimmed={isDimmed}
+            onClick={() => onNodeClick(node.person.id)}
+            onHover={onNodeHover}
+          />
+        );
+      })}
 
       {nodes.map((node) => {
         const lines: React.ReactElement[] = [];
@@ -104,26 +243,17 @@ const FamilyTreeScene = ({ nodes, selectedPersonId, onNodeClick }: FamilyTreeSce
         node.children.forEach((child) => {
           const childNode = nodes.find(n => n.person.id === child.id);
           if (childNode && node.position && childNode.position) {
+            const isLineHighlighted = highlightedNodes.has(node.person.id) && highlightedNodes.has(child.id);
+            const isLineDimmed = hasHighlight && !isLineHighlighted;
+            
             lines.push(
               <RelationshipLine
                 key={`${node.person.id}-${child.id}`}
                 start={node.position}
                 end={childNode.position}
                 type="PARENT"
-              />
-            );
-          }
-        });
-
-        node.spouses.forEach((spouse) => {
-          const spouseNode = nodes.find(n => n.person.id === spouse.id);
-          if (spouseNode && node.position && spouseNode.position) {
-            lines.push(
-              <RelationshipLine
-                key={`${node.person.id}-spouse-${spouse.id}`}
-                start={node.position}
-                end={spouseNode.position}
-                type="SPOUSE"
+                isHighlighted={isLineHighlighted}
+                isDimmed={isLineDimmed}
               />
             );
           }
@@ -136,8 +266,8 @@ const FamilyTreeScene = ({ nodes, selectedPersonId, onNodeClick }: FamilyTreeSce
         enablePan={true}
         enableZoom={true}
         enableRotate={true}
-        minDistance={5}
-        maxDistance={50}
+        minDistance={VISUALIZATION_CONFIG.camera.minDistance}
+        maxDistance={VISUALIZATION_CONFIG.camera.maxDistance}
       />
     </>
   );
@@ -151,13 +281,67 @@ interface FamilyTreeVisualizationProps {
 
 export const FamilyTreeVisualization = ({ nodes, selectedPersonId, onNodeClick }: FamilyTreeVisualizationProps) => {
   const [layoutNodes, setLayoutNodes] = useState<FamilyTreeNode[]>([]);
+  const [hoveredPersonId, setHoveredPersonId] = useState<string | null>(null);
+  const { theme } = useTheme();
+  
+  const sceneBackground = theme === 'matrix' ? '#0a0a0a' : '#1a202c';
+  const fogColor = theme === 'matrix' ? '#0a0a0a' : '#1a202c';
 
   useEffect(() => {
+    const spouseGroups = new Map<string, Person[]>();
+    const processedPersons = new Set<string>();
+    
+    nodes.forEach((node) => {
+      if (processedPersons.has(node.person.id)) return;
+      
+      if (node.spouses.length > 0) {
+        const group = [node.person, ...node.spouses];
+        const groupKey = group.map(p => p.id).sort().join('-');
+        
+        if (!spouseGroups.has(groupKey)) {
+          spouseGroups.set(groupKey, group);
+          group.forEach(p => processedPersons.add(p.id));
+        }
+      }
+    });
+    
+    const spousePositionMap = new Map<string, [number, number, number]>();
+    let groupIndex = 0;
+    
+    spouseGroups.forEach((group) => {
+      const angle = (groupIndex / Math.max(spouseGroups.size, 1)) * Math.PI * 2;
+      const radius = VISUALIZATION_CONFIG.layout.baseRadius + 
+        Math.floor(groupIndex / VISUALIZATION_CONFIG.layout.groupsPerRing) * 
+        VISUALIZATION_CONFIG.layout.radiusIncrement;
+      const centerX = Math.cos(angle) * radius;
+      const centerZ = Math.sin(angle) * radius;
+      const centerY = 0;
+      
+      const positions = calculateSpouseGroupPositions(
+        group,
+        [centerX, centerY, centerZ],
+        VISUALIZATION_CONFIG.layout.spouseSpacing
+      );
+      
+      positions.forEach((pos, personId) => {
+        spousePositionMap.set(personId, pos);
+      });
+      
+      groupIndex++;
+    });
+    
     const nodesWithPositions = nodes.map((node, index) => {
       if (node.position) return node;
-
+      
+      if (spousePositionMap.has(node.person.id)) {
+        return {
+          ...node,
+          position: spousePositionMap.get(node.person.id)!,
+        };
+      }
+      
       const angle = (index / nodes.length) * Math.PI * 2;
-      const radius = 5 + Math.floor(index / 10) * 3;
+      const radius = VISUALIZATION_CONFIG.layout.defaultSpacing + Math.floor(index / 10) * 3;
       const x = Math.cos(angle) * radius;
       const z = Math.sin(angle) * radius;
       const y = Math.random() * 2 - 1;
@@ -173,13 +357,22 @@ export const FamilyTreeVisualization = ({ nodes, selectedPersonId, onNodeClick }
 
   return (
     <div className="w-full h-full">
-      <Canvas camera={{ position: [0, 5, 15], fov: 60 }}>
-        <color attach="background" args={['#0a0a0a']} />
-        <fog attach="fog" args={['#0a0a0a', 10, 50]} />
+      <Canvas camera={{ 
+        position: VISUALIZATION_CONFIG.camera.position, 
+        fov: VISUALIZATION_CONFIG.camera.fov 
+      }}>
+        <color attach="background" args={[sceneBackground]} />
+        <fog attach="fog" args={[
+          fogColor, 
+          VISUALIZATION_CONFIG.scene.fogNear, 
+          VISUALIZATION_CONFIG.scene.fogFar
+        ]} />
         <FamilyTreeScene
           nodes={layoutNodes}
           selectedPersonId={selectedPersonId}
+          hoveredPersonId={hoveredPersonId}
           onNodeClick={onNodeClick}
+          onNodeHover={setHoveredPersonId}
         />
       </Canvas>
     </div>

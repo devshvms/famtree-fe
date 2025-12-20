@@ -1,9 +1,8 @@
-import { useState } from 'react';
-import { Canvas } from '@react-three/fiber';
-import { OrbitControls, PerspectiveCamera } from '@react-three/drei';
+import { useState, useMemo } from 'react';
 import { Card, Button, Input } from '@shared/components';
 import { UserPlus, Trash2, Users, X, Save } from 'lucide-react';
-import type { Person } from '@core/types/familyTree.types';
+import type { Person, FamilyTreeNode } from '@core/types/familyTree.types';
+import { ForceGraphVisualization } from '@features/dashboard/components/ForceGraphVisualization';
 
 interface PersonNode {
   person: Person;
@@ -12,51 +11,6 @@ interface PersonNode {
   children: string[];
   spouses: string[];
 }
-
-interface PersonNodeProps {
-  person: Person;
-  position: [number, number, number];
-  isSelected: boolean;
-  onClick: () => void;
-}
-
-const PersonNode = ({ person, position, isSelected, onClick }: PersonNodeProps) => {
-  const color = person.gender === 'MALE' ? '#3b82f6' : person.gender === 'FEMALE' ? '#ec4899' : '#a855f7';
-  const scale = isSelected ? 1.3 : 1;
-
-  return (
-    <mesh position={position} onClick={onClick} scale={scale}>
-      <sphereGeometry args={[0.3, 32, 32]} />
-      <meshStandardMaterial color={color} />
-    </mesh>
-  );
-};
-
-interface RelationshipLineProps {
-  start: [number, number, number];
-  end: [number, number, number];
-  type: 'PARENT' | 'SPOUSE';
-}
-
-const RelationshipLine = ({ start, end, type }: RelationshipLineProps) => {
-  const points = new Float32Array([...start, ...end]);
-  const color = type === 'PARENT' ? '#22c55e' : '#ec4899';
-
-  return (
-    <line>
-      <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          args={[points, 3]}
-          count={2}
-          array={points}
-          itemSize={3}
-        />
-      </bufferGeometry>
-      <lineBasicMaterial color={color} />
-    </line>
-  );
-};
 
 export const SampleTreePage = () => {
   const [nodes, setNodes] = useState<PersonNode[]>(getInitialSampleData());
@@ -70,6 +24,23 @@ export const SampleTreePage = () => {
   });
 
   const selectedNode = nodes.find(n => n.person.id === selectedPersonId);
+
+  const familyTreeNodes: FamilyTreeNode[] = useMemo(() => {
+    return nodes.map(node => {
+      const parents = nodes.filter(n => node.parents.includes(n.person.id)).map(n => n.person);
+      const children = nodes.filter(n => node.children.includes(n.person.id)).map(n => n.person);
+      const spouses = nodes.filter(n => node.spouses.includes(n.person.id)).map(n => n.person);
+      
+      return {
+        person: node.person,
+        parents,
+        children,
+        spouses,
+        siblings: [],
+        position: node.position,
+      };
+    });
+  }, [nodes]);
 
   const handleAddPerson = () => {
     const id = `person-${Date.now()}`;
@@ -190,57 +161,11 @@ export const SampleTreePage = () => {
       </div>
 
       <div className="relative h-[600px] bg-card border border-border rounded-lg overflow-hidden">
-        <Canvas>
-          <PerspectiveCamera makeDefault position={[0, 0, 10]} />
-          <OrbitControls enableDamping dampingFactor={0.05} />
-          <ambientLight intensity={0.5} />
-          <pointLight position={[10, 10, 10]} intensity={1} />
-          <pointLight position={[-10, -10, -10]} intensity={0.5} />
-
-          {nodes.map((node) => (
-            <PersonNode
-              key={node.person.id}
-              person={node.person}
-              position={node.position}
-              isSelected={node.person.id === selectedPersonId}
-              onClick={() => setSelectedPersonId(node.person.id)}
-            />
-          ))}
-
-          {nodes.map((node) => {
-            const lines: React.ReactElement[] = [];
-            
-            node.children.forEach((childId) => {
-              const childNode = nodes.find(n => n.person.id === childId);
-              if (childNode) {
-                lines.push(
-                  <RelationshipLine
-                    key={`${node.person.id}-${childId}`}
-                    start={node.position}
-                    end={childNode.position}
-                    type="PARENT"
-                  />
-                );
-              }
-            });
-
-            node.spouses.forEach((spouseId) => {
-              const spouseNode = nodes.find(n => n.person.id === spouseId);
-              if (spouseNode && node.person.id < spouseId) {
-                lines.push(
-                  <RelationshipLine
-                    key={`${node.person.id}-${spouseId}-spouse`}
-                    start={node.position}
-                    end={spouseNode.position}
-                    type="SPOUSE"
-                  />
-                );
-              }
-            });
-
-            return lines;
-          })}
-        </Canvas>
+        <ForceGraphVisualization
+          nodes={familyTreeNodes}
+          selectedPersonId={selectedPersonId}
+          onNodeClick={setSelectedPersonId}
+        />
 
         {selectedNode && (
           <div className="absolute top-4 right-4 w-80 bg-card border border-border rounded-lg shadow-lg p-4 max-h-[calc(100%-2rem)] overflow-y-auto">
@@ -312,11 +237,12 @@ export const SampleTreePage = () => {
         <div className="flex items-start gap-3">
           <Users className="h-5 w-5 text-primary mt-0.5" />
           <div className="flex-1">
-            <h3 className="font-semibold mb-1">Interactive Demo</h3>
+            <h3 className="font-semibold mb-1">Interactive Demo - 3D Force-Directed Graph with Avatars</h3>
             <p className="text-sm text-muted-foreground">
-              <strong>Click</strong> nodes to view details • <strong>Drag</strong> to rotate • <strong>Scroll</strong> to zoom • 
-              <strong className="text-blue-500"> Blue</strong> = Male • <strong className="text-pink-500">Pink</strong> = Female • 
-              <strong className="text-green-500"> Green lines</strong> = Parent-Child • <strong className="text-pink-500">Pink lines</strong> = Spouses
+              <strong>Click</strong> avatars to view details • <strong>Drag nodes</strong> to reposition • <strong>Drag background</strong> to rotate • 
+              <strong>Scroll</strong> to zoom • <strong>Physics simulation</strong> auto-arranges the tree • 
+              <strong className="text-green-500">Green lines</strong> = Parent-Child • <strong className="text-pink-500">Pink lines</strong> = Spouses • 
+              <strong>Animated particles</strong> flow along parent-child connections
             </p>
           </div>
         </div>

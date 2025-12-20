@@ -162,7 +162,7 @@ export const Layout = ({ children }: LayoutProps) => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             <div className="text-sm text-muted-foreground">
-              2024 FamTree. All rights reserved.
+              2026 FamTree. All rights reserved.
             </div>
             <div className="flex space-x-6">
               <Link to="/terms" className="text-sm text-muted-foreground hover:text-foreground transition-colors">

@@ -1,0 +1,51 @@
+2 theams for this website
+- futuristic(metrix)
+- clean(lite solid colors combinations)
+Sort description of various views of my imaginations of the website.
+
+Login Page 
+    - First time login (as Tenant_Admin and User)
+    - Login options (as Tenant_Admin and User)
+Register Page
+    - New User Registration
+Dashboard Page
+    - [TENANT_ADMIN] Dashboard
+        - Tenent Profile
+            - tenent contact info (email, tenent details)
+            - password change
+        - Create Family Tree (interative form page)
+        - Preview/view Family Tree page (main/default)
+            - Interactive 3D graph view
+            - Nodes (sphere) will represent persons
+            - Edges (lines) will represent relationships (parent to child)
+            - Spouses will be connected with each other like considing Nodes(spheres)
+            - On each node selection, following options we should get
+                - detailed view of specific person (side panel?)
+                - edit specific person (side panel? adding new relation or existing details)
+                - expand there association and relationships -> will show new nodes (spouses/parents/childrens) around that node.
+        - User Management page (manage users, access controls)
+        - Review/view audit logs page with various filters
+        - usage and limit management page (subscription management) (hidden behind a feature flag)
+    - [STANDARD_USER] Dashboard
+        - User Profile
+            - user contact info (email, user details, tenent email and name they are part of)
+            - user contributions list
+            - user password change
+        - Create Family Tree (interative form page)
+        - Preview/view Family Tree page (main/default)
+            - Interactive 3D graph view
+            - Nodes (sphere) will represent persons
+            - Edges (lines) will represent relationships (parent to child)
+            - Spouses will be connected with each other like considing spheres
+            - On each node selection, following options we should get
+                - detailed view of specific person (side panel?)
+                - edit specific person (side panel? adding new relation or existing details)
+                - expand there association and relationships -> will show new nodes (spouses/parents/childrens) around that node.
+        - Family Tree Management page (manage family trees)
+About and contact Page
+Documentation Page
+Pricing Page (hidden behind a feature flag)
+Faq Page
+Terms and Conditions Page
+Privacy Policy Page
+Logout

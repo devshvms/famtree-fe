@@ -1,4 +1,5 @@
 import type { Person } from '@core/types/familyTree.types';
+import { getAvatarSpec, getAgeGroupId, type AvatarSpec } from '@core/config/avatarPresets';
 
 export interface AvatarConfig {
   gender: 'MALE' | 'FEMALE' | 'OTHER';
@@ -6,6 +7,8 @@ export interface AvatarConfig {
   skinTone: string;
   hairColor: string;
 }
+
+export type { AvatarSpec };
 
 export const calculateAge = (dateOfBirth?: string, dateOfDeath?: string): number => {
   if (!dateOfBirth) return 30;
@@ -32,6 +35,44 @@ export const getAvatarConfig = (person: Person): AvatarConfig => {
     skinTone,
     hairColor,
   };
+};
+
+const hashString = (str: string): number => {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash;
+  }
+  return Math.abs(hash);
+};
+
+const getHairColorByAge = (age: number, personId: string): string => {
+  if (age < 4) {
+    return '#F2F2F2';
+  }
+  
+  if (age >= 60) {
+    return '#F2F2F2';
+  }
+  
+  const hash = hashString(personId);
+  const darkColors = ['#3B2F2F', '#2c1b18', '#1a1a1a'];
+  return darkColors[hash % darkColors.length];
+};
+
+export const getDetailedAvatarSpec = (person: Person): AvatarSpec => {
+  const age = calculateAge(person.dateOfBirth, person.dateOfDeath);
+  const ageGroupId = getAgeGroupId(age);
+  
+  const hash = hashString(person.id);
+  
+  const skinTones = ['#FFCC99', '#E0AC69', '#C68642', '#8D5524', '#6B4423'];
+  const skinTone = skinTones[hash % skinTones.length];
+  
+  const hairColor = getHairColorByAge(age, person.id);
+  
+  return getAvatarSpec(ageGroupId, person.gender, skinTone, hairColor);
 };
 
 export const getAvatarScale = (age: number): number => {

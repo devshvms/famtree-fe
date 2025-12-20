@@ -26,10 +26,10 @@ export const PersonDetailPanel = ({ person, onClose, onUpdate, onAddRelationship
   };
 
   return (
-    <div className="fixed right-0 top-0 h-full w-96 bg-card border-l border-border shadow-2xl overflow-y-auto z-50">
+    <div className="fixed right-0 top-0 h-full w-96 bg-card/95 backdrop-blur-sm border-l border-border shadow-2xl overflow-y-auto z-50">
       <div className="p-6 space-y-6">
         <div className="flex justify-between items-center">
-          <h2 className="text-2xl font-bold">Person Details</h2>
+          <h2 className="text-2xl font-bold text-foreground">Person Details</h2>
           <Button variant="ghost" size="sm" onClick={onClose}>
             <X className="h-5 w-5" />
           </Button>
@@ -76,9 +76,9 @@ export const PersonDetailPanel = ({ person, onClose, onUpdate, onAddRelationship
                   onChange={(e) => setEditedPerson({ ...editedPerson, lastName: e.target.value })}
                 />
                 <div>
-                  <label className="text-sm font-medium">Gender</label>
+                  <label className="text-sm font-medium text-foreground">Gender</label>
                   <select
-                    className="w-full mt-1 px-3 py-2 bg-background border border-input rounded-md"
+                    className="w-full mt-1 px-3 py-2 bg-background text-foreground border border-input rounded-md"
                     value={editedPerson.gender}
                     onChange={(e) => setEditedPerson({ ...editedPerson, gender: e.target.value as 'MALE' | 'FEMALE' | 'OTHER' })}
                   >
@@ -118,37 +118,37 @@ export const PersonDetailPanel = ({ person, onClose, onUpdate, onAddRelationship
               <>
                 <div>
                   <label className="text-sm font-medium text-muted-foreground">Full Name</label>
-                  <p className="text-lg">
+                  <p className="text-lg text-foreground">
                     {person.firstName} {person.middleName} {person.lastName}
                   </p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-muted-foreground">Gender</label>
-                  <p>{person.gender}</p>
+                  <p className="text-foreground">{person.gender}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-muted-foreground">Date of Birth</label>
-                  <p>{person.dateOfBirth || 'Not specified'}</p>
+                  <p className="text-foreground">{person.dateOfBirth || 'Not specified'}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-muted-foreground">Place of Birth</label>
-                  <p>{person.placeOfBirth || 'Not specified'}</p>
+                  <p className="text-foreground">{person.placeOfBirth || 'Not specified'}</p>
                 </div>
                 {!person.isAlive && (
                   <>
                     <div>
                       <label className="text-sm font-medium text-muted-foreground">Date of Death</label>
-                      <p>{person.dateOfDeath || 'Not specified'}</p>
+                      <p className="text-foreground">{person.dateOfDeath || 'Not specified'}</p>
                     </div>
                     <div>
                       <label className="text-sm font-medium text-muted-foreground">Place of Death</label>
-                      <p>{person.placeOfDeath || 'Not specified'}</p>
+                      <p className="text-foreground">{person.placeOfDeath || 'Not specified'}</p>
                     </div>
                   </>
                 )}
                 <div>
                   <label className="text-sm font-medium text-muted-foreground">Status</label>
-                  <p>{person.isAlive ? 'Alive' : 'Deceased'}</p>
+                  <p className="text-foreground">{person.isAlive ? 'Alive' : 'Deceased'}</p>
                 </div>
               </>
             )}
@@ -184,15 +184,15 @@ export const PersonDetailPanel = ({ person, onClose, onUpdate, onAddRelationship
           <CardContent className="space-y-2 text-sm">
             <div>
               <label className="text-muted-foreground">Created By</label>
-              <p>{person.createdBy}</p>
+              <p className="text-foreground">{person.createdBy}</p>
             </div>
             <div>
               <label className="text-muted-foreground">Created At</label>
-              <p>{new Date(person.createdAt).toLocaleString()}</p>
+              <p className="text-foreground">{new Date(person.createdAt).toLocaleString()}</p>
             </div>
             <div>
               <label className="text-muted-foreground">Last Updated</label>
-              <p>{new Date(person.updatedAt).toLocaleString()}</p>
+              <p className="text-foreground">{new Date(person.updatedAt).toLocaleString()}</p>
             </div>
           </CardContent>
         </Card>
